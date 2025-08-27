@@ -1,0 +1,289 @@
+package com.example.job_platform.Entity;
+
+import javax.persistence.*;
+
+import com.example.job_platform.Enum.Role;
+
+@Entity
+@Table(name="admins")
+public class Admin {
+	
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	private Long id;
+	private String email;
+	private Role role;
+	private boolean active=true;
+	
+	
+	
+	public Admin() {}
+	public Admin(Long id,String email,Role role,boolean active) {
+		this.id=id;
+		this.email=email;
+		this.role=role;
+		this.active=active;
+	}
+	public Long getId() {
+		return id;
+	}
+	public void setId(Long id) {
+		this.id = id;
+	}
+	public String getEmail() {
+		return email;
+	}
+	public void setEmail(String email) {
+		this.email = email;
+	}
+	public Role getRole() {
+		return role;
+	}
+	public void setRole(Role role) {
+		this.role = role;
+	}
+	public boolean isActive() {
+		return active;
+	}
+	public void setActive(boolean active) {
+		this.active = active;
+	}
+	
+	
+	
+	
+
+}
+
+
+package com.example.job_platform.DTO;
+
+import com.example.job_platform.Enum.Role;
+
+public class AdminDTO {
+	
+	public Long id;
+	public String email;
+	public Role role;
+	public boolean active;
+	
+	
+	public AdminDTO() {}
+	public AdminDTO(Long id,String email,Role role,boolean active) {
+		this.id=id;
+		this.email=email;
+		this.role=role;
+		this.active=active;
+	}
+	public Long getId() {
+		return id;
+	}
+	public void setId(Long id) {
+		this.id = id;
+	}
+	public String getEmail() {
+		return email;
+	}
+	public void setEmail(String email) {
+		this.email = email;
+	}
+	public Role getRole() {
+		return role;
+	}
+	public void setRole(Role role) {
+		this.role = role;
+	}
+	public boolean isActive() {
+		return active;
+	}
+	public void setActive(boolean active) {
+		this.active = active;
+	}
+	
+	
+
+}
+
+package com.example.job_platform.DTO;
+
+public class UserStatusUpdateDTO {
+	
+	public Long userId;
+	public boolean active;
+	
+	
+	public UserStatusUpdateDTO() {}
+	public UserStatusUpdateDTO(Long userId,boolean active) {
+		this.userId=userId;
+		this.active=active;
+		
+	}
+	public Long getUserId() {
+		return userId;
+	}
+	public void setUserId(Long userId) {
+		this.userId = userId;
+	}
+	public boolean isActive() {
+		return active;
+	}
+	public void setActive(boolean active) {
+		this.active = active;
+	}
+	
+	
+	
+
+}
+
+
+package com.example.job_platform.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.example.job_platform.Entity.Admin;
+import com.example.job_platform.Enum.Role;
+
+@Repository
+public interface AdminReppository extends JpaRepository<Admin,Long> {
+	
+	List<Admin>findByRole(Role role);
+	Optional<Admin>findById(Long id);
+
+}
+
+
+
+
+package com.example.job_platform.Service;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.example.job_platform.DTO.AdminDTO;
+import com.example.job_platform.DTO.SystemStatusDTO;
+import com.example.job_platform.DTO.UserStatusUpdateDTO;
+import com.example.job_platform.Entity.Admin;
+import com.example.job_platform.Enum.Role;
+import com.example.job_platform.Repository.AdminReppository;
+
+@Service
+public class AdminService {
+	
+	@Autowired
+	private AdminReppository adminRepository;
+	
+	
+	
+	public List<AdminDTO>getAllUsers(){
+		return adminRepository.findAll().stream().map(this::toDTO).collect(Collectors.toList());
+	}
+	public List<AdminDTO>getUserByRole(Role role){
+		return adminRepository.findByRole(role).stream().map(this::toDTO).collect(Collectors.toList());
+		
+	}
+	public AdminDTO updateUserStatus(UserStatusUpdateDTO dto) {
+		
+		Optional<Admin> optional=adminRepository.findById(dto.getUserId());
+		if(!optional.isPresent()) {
+				throw new  RuntimeException("user not found");
+				}
+		Admin user=optional.get();
+		user.setActive(dto.active);
+		adminRepository.save(user);
+		
+		return toDTO(user);
+		
+	}
+	public SystemStatusDTO getSystemStatus() {
+		int totalUsers=(int)adminRepository.count();
+		int totalEmployees=(int)adminRepository.count();
+		int totalRecruiters=(int)adminRepository.count();
+		int totalJobPosts=(int)adminRepository.count();
+		int totalApplications=(int)adminRepository.count();
+		
+		SystemStatusDTO status = new SystemStatusDTO();
+		status.setTotalUsers(totalUsers);
+		status.setTotalEmployees(totalEmployees);
+		status.setTotlRecruiters(totalRecruiters);
+		status.setTotalJobPosts(totalJobPosts);
+		status.setTotalApplicatiions(totalApplications);
+		
+		return status;
+	}
+	
+	private AdminDTO toDTO(Admin admin) {
+		AdminDTO dto =new AdminDTO();
+		dto.setId(admin.getId());
+		dto.setEmail(admin.getEmail());
+		dto.setRole(admin.getRole());
+		dto.setActive(admin.isActive());
+		
+		return dto;
+		
+	}
+	
+	
+
+
+}
+
+
+package com.example.job_platform.Controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.job_platform.DTO.AdminDTO;
+import com.example.job_platform.DTO.SystemStatusDTO;
+import com.example.job_platform.DTO.UserStatusUpdateDTO;
+import com.example.job_platform.Enum.Role;
+import com.example.job_platform.Service.AdminService;
+
+@RestController
+@RequestMapping("/api/admins")
+public class AdminController {
+	
+	
+	@Autowired
+	private AdminService adminService;
+	
+	
+	
+	@GetMapping("/users")
+	public ResponseEntity<List<AdminDTO>>getAllUsers(){
+		return ResponseEntity.ok(adminService.getAllUsers());
+	}
+	
+	@GetMapping("users/role")
+	public ResponseEntity<List<AdminDTO>>getUsersByRole(@RequestParam Role role){
+		return ResponseEntity.ok(adminService.getUserByRole(role));
+	}
+	@PutMapping("/users/status")
+	public ResponseEntity<AdminDTO> updateUserStatus(@RequestBody UserStatusUpdateDTO dto) {
+		return ResponseEntity.ok(adminService.updateUserStatus(dto));
+	}
+	
+	@GetMapping("/status")
+	public ResponseEntity<SystemStatusDTO>getSystemStatus(){
+		return ResponseEntity.ok(adminService.getSystemStatus());
+	}
+
+}
+

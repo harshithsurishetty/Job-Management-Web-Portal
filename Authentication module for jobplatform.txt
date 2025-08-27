@@ -1,0 +1,316 @@
+package com.example.job_platform.Entity;
+
+import javax.persistence.*;
+
+import com.example.job_platform.Enum.Role;
+
+
+
+@Entity
+@Table(name="users")
+public class User {
+	
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	private Long id;
+	
+	private String name;
+	
+	@Column(unique=true)
+	private String email;
+	private String password;
+	private Role role;
+	
+	public User() {}
+	
+	public User(Long id,String name,String email,String password,Role role) {
+		this.id=id;
+		this.name=name;
+		this.email=email;
+		this.password=password;
+		this.role=role;
+		
+	}
+	
+	
+	public Long getId() {
+		return id;
+	}
+	public void setId(Long id) {
+		this.id = id;
+	}
+	public String getName() {
+		return name;
+	}
+	public void setName(String name) {
+		this.name = name;
+	}
+	public String getEmail() {
+		return email;
+	}
+	public void setEmail(String email) {
+		this.email = email;
+	}
+	public String getPassword() {
+		return password;
+	}
+	public void setPassword(String password) {
+		this.password = password;
+	}
+	public Role getRole() {
+		return role;
+	}
+	public void setRole(Role role) {
+		this.role = role;
+	}
+
+	
+	
+	
+	
+}
+
+
+package com.example.job_platform.Enum;
+
+public enum Role {
+
+	EMPLOYEE,RECRUITER,ADMIN;
+
+}
+
+
+
+package com.example.job_platform.DTO;
+
+import com.example.job_platform.Enum.Role;
+
+public class RegisterRequest {
+	
+	public Long id;
+	public String name;
+	public String email;
+	public String password;
+	public Role role;
+	
+
+	public RegisterRequest(Long id,String name,String password,String email,Role role) {
+		this.id=id;
+		this.name=name;
+		this.email= email;
+		this.password=password;
+		this.role=role;
+	}
+}
+
+
+package com.example.job_platform.DTO;
+
+public class LoginRequest {
+	public String email;
+	public String password;
+
+	
+	public LoginRequest(String email,String password) {
+	this.email = email;
+	this.password = password;
+	}
+}
+
+
+
+package com.example.job_platform.DTO;
+
+public class AuthResponse {
+
+	public String token;
+
+	
+	public AuthResponse() {} 
+	public AuthResponse(String token) {
+		this.token = token;
+	
+		
+	}
+}
+
+
+
+package com.example.job_platform.Repository;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.example.job_platform.Entity.User;
+
+public interface UserRepository extends JpaRepository<User, Long> {
+	Optional<User> findByEmail(String email);
+
+}
+
+
+
+
+
+package com.example.job_platform.Security;
+
+import java.util.Date;
+import java.util.jar.JarException;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import org.springframework.stereotype.Component;
+
+@Component
+public class JWTUtil {
+	
+	private final String secret ="zidioSecretKey";
+	private final long expiration = 86400000;
+	
+	public String generateToken(String email, String role) {
+        return Jwts.builder()
+                .setSubject(email)
+                .claim("role", role)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + expiration))
+                .signWith(SignatureAlgorithm.HS512, secret)
+                .compact();
+    }
+	
+    public String extractUsername(String token) {
+        return Jwts.parser().setSigningKey(secret)
+                .parseClaimsJws(token).getBody().getSubject();
+    }
+    public boolean validationToken(String token) throws JarException {
+    	Jwts.parser().setSigningKey(secret).parseClaimsJws(token);
+		return true;
+    }
+}
+
+
+
+package com.example.job_platform.Security;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.web.SecurityFilterChain;
+
+@Configuration
+public class SecurityConfig {
+	
+	@Bean
+	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+		http.csrf().disable().authorizeHttpRequests(auth ->auth.antMatchers("/api/auth/**","/api/employees/**","/api/recruiters/**","/api/jobPosts/**","/api/applications/**","/api/admins/**","/api/notification/**","/api/dashBoard","/api/auditLogs","/api/uploadFiles","/api/subscriptions").permitAll().anyRequest().authenticated())
+		.httpBasic();
+		return http.build();
+	}
+	@Bean
+	public PasswordEncoder passwordEncoder() {
+		return new BCryptPasswordEncoder();
+	}
+	
+	@Bean
+	public AuthenticationManager authManager(AuthenticationConfiguration config)throws Exception{
+		return config.getAuthenticationManager();
+	}
+
+	
+}
+
+
+
+package com.example.job_platform.Service;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+
+import com.example.job_platform.DTO.AuthResponse;
+import com.example.job_platform.DTO.LoginRequest;
+import com.example.job_platform.DTO.RegisterRequest;
+import com.example.job_platform.Entity.User;
+import com.example.job_platform.Repository.UserRepository;
+import com.example.job_platform.Security.JWTUtil;
+
+@Service
+public class AuthService {
+	
+	@Autowired
+	private UserRepository userRepository;
+	
+	@Autowired
+	private JWTUtil jwtUtil;
+	
+	@Autowired
+	private PasswordEncoder passwordEncoder;
+
+	
+	 public AuthResponse register(RegisterRequest request) {
+		 User user = new User();
+		 user.setName(request.name);
+		 user.setEmail(request.email);
+		 user.setPassword(passwordEncoder.encode(request.password));
+		 user.setRole(request.role);
+		 userRepository.save(user);
+		 
+		 String token = jwtUtil.generateToken( user.getEmail(),user.getRole().name());
+		 return  new AuthResponse(token);
+		 
+		  
+	 }
+	 
+	 
+	 public AuthResponse login(LoginRequest request) {
+		 
+		 User user = userRepository.findByEmail(request.email).orElseThrow(() -> new RuntimeException("User not found"));
+		 
+		 
+		 if(!passwordEncoder.matches(request.password, user.getPassword()))
+			 throw new RuntimeException("Invalid credentials");
+		 
+		 String token = jwtUtil.generateToken(user.getEmail(), user.getRole().name());
+		 return new AuthResponse(token);
+		 
+		 
+	 }
+}
+
+
+package com.example.job_platform.Controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.job_platform.DTO.AuthResponse;
+import com.example.job_platform.DTO.LoginRequest;
+import com.example.job_platform.DTO.RegisterRequest;
+import com.example.job_platform.Service.AuthService;
+
+
+@RestController
+@RequestMapping("/api/auth")
+public class AuthController {
+	
+	@Autowired
+	private AuthService authService;
+	
+	@PostMapping("/register")
+	public ResponseEntity<AuthResponse>register(@RequestBody RegisterRequest request){
+		return ResponseEntity.ok(authService.register(request));
+	}
+	@PostMapping("/login")
+	public ResponseEntity<AuthResponse>login(@RequestBody LoginRequest request){
+		return ResponseEntity.ok(authService.login(request));
+	}
+
+}
+

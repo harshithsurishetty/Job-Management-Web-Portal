@@ -1,0 +1,112 @@
+package com.example.job_platform.Security;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
+
+@Configuration
+public class CloudinaryConfig {
+	
+	
+	@Value("${cloudinary.cloud_name}")
+	private String cloudName;
+	
+	@Value("${cloudinary.api_key}")
+	private String apiKey;
+	
+	@Value("${cloudinary.api_secret}")
+	private String apiSecret;
+	
+	
+	@Bean
+	public Cloudinary cloudinary() {
+		return new Cloudinary(ObjectUtils.asMap(
+				"cloud_name",cloudName,
+				"cloud_key",apiKey,
+				"cloud_secret",apiSecret));
+	}
+
+}
+
+
+package com.example.job_platform.Service;
+
+import java.io.IOException;
+import java.util.Map;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.cloudinary.Cloudinary;
+import com.cloudinary.utils.ObjectUtils;
+import com.example.job_platform.Security.CloudinaryConfig;
+
+@Service
+public class FileUploadService {
+	
+	@Autowired
+	private CloudinaryConfig coludinaryConfig;
+	
+	@Autowired
+	private Cloudinary cloudinary;
+	
+	
+	
+	
+	public String uploadFile(MultipartFile file, String folder) throws IOException{
+		try {
+			Map uploadFile= coludinaryConfig.cloudinary().uploader().upload(file.getBytes(),ObjectUtils.asMap("folder",folder));
+			
+			return (String)uploadFile.get("secure_url");
+		} catch (IOException e) {
+			
+			e.printStackTrace();
+		}
+		 return null;
+	}
+	
+
+}
+
+
+ackage com.example.job_platform.Controller;
+
+import java.io.IOException;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.example.job_platform.Service.FileUploadService;
+
+@RestController
+@RequestMapping("/api/uploadFiles")
+public class FileUploadController {
+	
+	@Autowired
+	private FileUploadService uploadFile;
+	
+	@PostMapping("/resume")
+	public ResponseEntity<String>uploadResume(@RequestParam("file") MultipartFile file) throws IOException{
+		return ResponseEntity.ok(uploadFile.uploadFile(file, "resume"));
+	}
+	
+	@PostMapping("/image")
+	public ResponseEntity<String>uploadCertificate(@RequestParam("file") MultipartFile file) throws IOException{
+		return ResponseEntity.ok(uploadFile.uploadFile(file, "certificate"));
+	}
+	
+	@PostMapping("/invoice")
+	public ResponseEntity<String>invoice(@RequestParam("file") MultipartFile file) throws IOException{
+		return ResponseEntity.ok(uploadFile.uploadFile(file, "invoce"));
+	}
+
+}

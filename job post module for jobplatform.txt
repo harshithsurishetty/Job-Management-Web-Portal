@@ -1,0 +1,291 @@
+package com.example.job_platform.Entity;
+
+import java.time.LocalDate;
+
+import javax.persistence.*;
+
+import com.example.job_platform.Enum.JobType;
+
+@Entity
+@Table(name="jobPosts")
+public class JobPost {
+	
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	private Long id;
+	private String jobTitle;
+	private String companyName;
+	private String jobLocation;
+	private JobType jobType;
+	private String jobDescription;
+	private LocalDate postedDate;
+	private LocalDate deadLineDate;
+	private String recruiterEmail;
+	
+	
+	
+	public JobPost() {}
+	public JobPost(Long id,String jobTitle,String companyName,String jobLocation,JobType jobType,String jobDescription,LocalDate postedDate,LocalDate deadLineDate,String recruiterEmail ) {
+		this.id=id;
+		this.jobTitle=jobTitle;
+		this.companyName=companyName;
+		this.jobDescription=jobDescription;
+		this.jobLocation=jobLocation;
+		this.jobType=jobType;
+		this.deadLineDate=deadLineDate;
+		this.postedDate=postedDate;
+		this.recruiterEmail=recruiterEmail;
+	}
+	public Long getId() {
+		return id;
+	}
+	public void setId(Long id) {
+		this.id = id;
+	}
+	public String getJobTitle() {
+		return jobTitle;
+	}
+	public void setJobTitle(String jobTitle) {
+		this.jobTitle = jobTitle;
+	}
+	public String getCompanyName() {
+		return companyName;
+	}
+	public void setCompanyName(String companyName) {
+		this.companyName = companyName;
+	}
+	public String getJobLocation() {
+		return jobLocation;
+	}
+	public void setJobLocation(String jobLocation) {
+		this.jobLocation = jobLocation;
+	}
+	public JobType getJobType() {
+		return jobType;
+	}
+	public void setJobType(JobType jobType) {
+		this.jobType = jobType;
+	}
+	public String getJobDescription() {
+		return jobDescription;
+	}
+	public void setJobDescription(String jobDescription) {
+		this.jobDescription = jobDescription;
+	}
+	public LocalDate getPostedDate() {
+		return postedDate;
+	}
+	public void setPostedDate(LocalDate postedDate) {
+		this.postedDate = postedDate;
+	}
+	public LocalDate getDeadLineDate() {
+		return deadLineDate;
+	}
+	public void setDeadLineDate(LocalDate deadLineDate) {
+		this.deadLineDate = deadLineDate;
+	}
+	public String getRecruiterEmail() {
+		return recruiterEmail;
+	}
+	public void setRecruiterEmail(String recruiterEmail) {
+		this.recruiterEmail = recruiterEmail;
+	}
+	
+	
+	
+	
+
+}
+
+
+package com.example.job_platform.Enum;
+
+public enum JobType {
+ JOB,INTERNSHIP
+}
+
+
+
+
+package com.example.job_platform.DTO;
+
+import java.time.LocalDate;
+
+import com.example.job_platform.Enum.JobType;
+
+public class JobPostDTO {
+	
+	public Long id;
+	public String recruiterEmail;
+	public String companyName;
+	public String jobTitle;
+	public JobType jobType;
+	public String jobDescription;
+	public String jobLocation;
+	public LocalDate postedDate;
+	public LocalDate deadLineDate;
+	
+	
+	
+	public JobPostDTO() {}
+	
+	public JobPostDTO(Long id,String recruiterEmail,String companyName,String jobTitle,JobType jobType,String jobDescription,String jobLocation,LocalDate postedDate,LocalDate deadLineDate) {
+		
+		this.id=id;
+		this.recruiterEmail=recruiterEmail;
+		this.companyName=companyName;
+		this.jobDescription=jobDescription;
+		this.jobTitle=jobTitle;
+		this.jobType=jobType;
+		this.jobLocation=jobLocation;
+		this.postedDate=postedDate;
+		this.deadLineDate=deadLineDate;
+	}
+	
+
+}
+
+
+
+package com.example.job_platform.Repository;
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.example.job_platform.Entity.JobPost;
+import com.example.job_platform.Enum.JobType;
+
+@Repository
+public interface JobPostRepository extends JpaRepository<JobPost, Long> {
+	List<JobPost>findByCopanyName(String companyName);
+	List<JobPost>findByJobTitle(String jobTitle);
+	List<JobPost>findByJobType(JobType jobType);
+	List<JobPost>findByJobLocation(String jobLocation);
+	List<JobPost>findByPostedByRecruiter(String recruiterEmail);
+
+}
+
+
+
+package com.example.job_platform.Service;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.example.job_platform.DTO.JobPostDTO;
+import com.example.job_platform.Entity.JobPost;
+import com.example.job_platform.Enum.JobType;
+import com.example.job_platform.Repository.JobPostRepository;
+
+@Service
+public class JobPostService {
+
+	
+	@Autowired
+	private JobPostRepository jobPostRepository;
+	
+	
+	public JobPost createJob(JobPostDTO dto) {
+		JobPost job = new JobPost();
+		
+		job.setId(dto.id);
+		job.setCompanyName(dto.companyName);
+		job.setJobDescription(dto.jobDescription);
+		job.setJobLocation(dto.jobLocation);
+		job.setJobTitle(dto.jobTitle);
+		job.setJobType(dto.jobType);
+		job.setPostedDate(dto.postedDate);
+		job.setDeadLineDate(dto.deadLineDate);
+		job.setRecruiterEmail(dto.recruiterEmail);
+		
+		return jobPostRepository.save(job);
+		}
+	
+	public List<JobPost>getAllJobs(){
+		return jobPostRepository.findAll();
+	}
+	
+	public List<JobPost>getJobByRecruiter(String recruiterEmail){
+		return jobPostRepository.findByPostedByRecruiter(recruiterEmail);
+	}
+	
+	public List<JobPost>searchJobByCompanyName(String companyName){
+		return jobPostRepository.findByCopanyName(companyName);
+	}
+	public List<JobPost>searchJobByJobTitle(String jobTitle){
+		return jobPostRepository.findByJobTitle(jobTitle);
+	}
+	
+	public List<JobPost>searchJobByJobType(JobType jobType){
+		return jobPostRepository.findByJobType(jobType);
+	}
+	public List<JobPost>searchJobByJobLocation(String jobLocation){
+		return jobPostRepository.findByJobLocation(jobLocation);
+	}
+}
+
+
+package com.example.job_platform.Controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.job_platform.DTO.JobPostDTO;
+import com.example.job_platform.Entity.JobPost;
+import com.example.job_platform.Enum.JobType;
+import com.example.job_platform.Service.JobPostService;
+
+@RestController
+@RequestMapping("/api/jobposts")
+public class JobPostController {
+	
+	@Autowired
+	private JobPostService jobPostService;
+	
+	
+	@PostMapping
+	public ResponseEntity<JobPost>createJobs(@RequestBody JobPostDTO dto){
+		
+		return ResponseEntity.ok(jobPostService.createJob(dto));
+	}
+	
+	@GetMapping
+	public ResponseEntity<List<JobPost>>getAllJobs(){
+		return ResponseEntity.ok(jobPostService.getAllJobs());
+	}
+	
+	@GetMapping("/recruiters/{recruiterEmail}")
+	public ResponseEntity<List<JobPost>>getJobByRecruiter(@PathVariable String recruiterEmail){
+		return ResponseEntity.ok(jobPostService.getJobByRecruiter(recruiterEmail));
+	}
+	@GetMapping("/search/{companyName}")
+	public ResponseEntity<List<JobPost>>getJobByCompanyName(@PathVariable String companyName){
+	return ResponseEntity.ok(jobPostService.searchJobByCompanyName(companyName));
+	}
+	
+	@GetMapping("search/{jobLocation}")
+	public ResponseEntity<List<JobPost>>getJobByJobLocation(@PathVariable String jobLocation){
+		return ResponseEntity.ok(jobPostService.searchJobByJobLocation(jobLocation));
+	}
+	@GetMapping("/search/{jobTitle}")
+	public ResponseEntity<List<JobPost>>getJobByJobTitle(@PathVariable String jobTitle){
+		return ResponseEntity.ok(jobPostService.searchJobByJobTitle(jobTitle));
+	}
+	@GetMapping("search/{jobType}")
+	public ResponseEntity<List<JobPost>>getJobByJobType(@PathVariable JobType joobType){
+		return ResponseEntity.ok(jobPostService.searchJobByJobType(joobType));
+	}
+
+}

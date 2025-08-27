@@ -1,0 +1,196 @@
+package com.example.job_platform.Entity;
+
+import javax.persistence.*;
+
+@Entity
+@Table(name="recruiters")
+public class Recruiter {
+	
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	
+	private Long id;
+	private String recruiterName;
+	private String companyName;
+	private String recruiterEmail;
+	private String recruiterPhone;
+	private String designation;
+	
+	
+	
+	public Recruiter() {}
+	public Recruiter(Long id,String recruiterName,String companyName,String recruiterEmail,String recruiterPhone, String designation  ) {
+		
+		this.id = id;
+		this.recruiterName=recruiterName;
+		this.companyName=companyName;
+		this.recruiterPhone=recruiterPhone;
+		this.recruiterEmail=recruiterEmail;
+		this.designation=designation;
+	}
+	public Long getId() {
+		return id;
+	}
+	public void setId(Long id) {
+		this.id = id;
+	}
+	public String getRecruiterName() {
+		return recruiterName;
+	}
+	public void setRecruiterName(String recruiterName) {
+		this.recruiterName = recruiterName;
+	}
+	public String getCompanyName() {
+		return companyName;
+	}
+	public void setCompanyName(String companyName) {
+		this.companyName = companyName;
+	}
+	public String getRecruiterEmail() {
+		return recruiterEmail;
+	}
+	public void setRecruiterEmail(String recruiterEmail) {
+		this.recruiterEmail = recruiterEmail;
+	}
+	public String getRecruiterPhone() {
+		return recruiterPhone;
+	}
+	public void setRecruiterPhone(String recruiterPhone) {
+		this.recruiterPhone = recruiterPhone;
+	}
+	public String getDesignation() {
+		return designation;
+	}
+	public void setDesignation(String designation) {
+		this.designation = designation;
+	}
+	
+	
+	
+
+}
+
+
+package com.example.job_platform.DTO;
+
+public class RecruiterDTO {
+	
+	public Long id;
+	public String recruiterName;
+	public String companyName;
+	public String recruiterEmail;
+	public String recruiterPhone;
+	public String designation;
+	
+	
+	
+	
+	
+	public RecruiterDTO() {}
+	public RecruiterDTO(Long id , String recruiterName,String companyName,String recruiterEmail,String  recruiterPhone,String designation ) {
+		
+		this.id=id;
+		this.recruiterName=recruiterName;
+		this.companyName=companyName;
+		this.recruiterEmail=recruiterEmail;
+		this.recruiterPhone=recruiterPhone;
+		this.designation=designation;
+	}
+
+}
+
+
+
+
+package com.example.job_platform.Repository;
+
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.example.job_platform.Entity.Recruiter;
+
+@Repository
+
+public interface RecruiterRepository extends JpaRepository<Recruiter,Long> {
+	Optional<Recruiter >findByEmail(String recruiterEmail);
+
+}
+
+
+
+
+package com.example.job_platform.Service;
+
+import java.util.Optional;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.example.job_platform.DTO.RecruiterDTO;
+import com.example.job_platform.Entity.Recruiter;
+import com.example.job_platform.Repository.RecruiterRepository;
+
+@Service
+public class RecruiterService {
+
+	@Autowired
+	private RecruiterRepository recruiterRepository;
+	
+	
+	public Recruiter createOrUpdateRecruiter(RecruiterDTO dto) {
+		Optional<Recruiter> existing = recruiterRepository.findByEmail(dto.recruiterEmail);
+		
+		Recruiter recruiter = existing.orElse(new Recruiter());
+		
+		recruiter.setId(dto.id);
+		recruiter.setRecruiterName(dto.recruiterName);
+		recruiter.setCompanyName(dto.companyName);
+		recruiter.setRecruiterEmail(dto.recruiterEmail);
+		recruiter.setRecruiterPhone(dto.recruiterPhone);
+		recruiter.setDesignation(dto.designation);
+		
+		return recruiterRepository.save(recruiter);
+		
+	}
+	
+	public Recruiter getRecruiterByEmail(String recruiterEmail ) {
+		return recruiterRepository.findByEmail(recruiterEmail).orElseThrow(()-> new RuntimeException("Recruiter not found"));
+	}
+}
+
+
+package com.example.job_platform.Controller;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.job_platform.DTO.RecruiterDTO;
+import com.example.job_platform.Entity.Recruiter;
+import com.example.job_platform.Service.RecruiterService;
+
+@RestController
+@RequestMapping("/api/recruiters")
+public class RecruiterController {
+	
+	@Autowired
+	private RecruiterService recruiterService;
+	
+	
+	@PostMapping("/save")
+	public ResponseEntity<Recruiter>saveRecruiter(@RequestBody RecruiterDTO dto){
+		return ResponseEntity.ok(recruiterService.createOrUpdateRecruiter(dto));
+	}
+	@GetMapping("/{recruiterEmail}")
+	public ResponseEntity<Recruiter>getRecruiter(@PathVariable String recruiterEmail){
+		return ResponseEntity.ok(recruiterService.getRecruiterByEmail(recruiterEmail));
+	}
+
+}

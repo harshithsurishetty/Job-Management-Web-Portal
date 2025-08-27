@@ -1,0 +1,348 @@
+package com.example.job_platform.Entity;
+
+import javax.persistence.*;
+
+import com.example.job_platform.Enum.ApplicationStatus;
+
+
+
+@Entity
+@Table(name="applications")
+public class Application {
+	
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	private Long id;
+	private Long jobId;
+	private String employeeEmail;
+	private String recruiterEmail;
+	@Enumerated(EnumType.STRING)
+	private ApplicationStatus status;
+	private String resumeURL;
+	
+	
+	public Application() {}
+	public Application(Long id,Long jobId,String employeeEmail,ApplicationStatus status,String recruiterEmail,String resumeURL) {
+		this.id=id;
+		this.jobId=jobId;
+		this.employeeEmail=employeeEmail;
+		this.recruiterEmail=recruiterEmail;
+		this.status=status;
+		this.resumeURL=resumeURL;
+	}
+	
+	public String getRecruiterEmail() {
+		return recruiterEmail;
+	}
+	public void setRecruiterEmail(String recruiterEmail) {
+		this.recruiterEmail = recruiterEmail;
+	}
+	public String getResumeURL() {
+		return resumeURL;
+	}
+	public void setResumeURL(String resumeURL) {
+		this.resumeURL = resumeURL;
+	}
+	public Long getId() {
+		return id;
+	}
+	public void setId(Long id) {
+		this.id = id;
+	}
+	public Long getJobId() {
+		return jobId;
+	}
+	public void setJobId(Long jobId) {
+		this.jobId = jobId;
+	}
+	public String getEmployeeEmail() {
+		return employeeEmail;
+	}
+	public void setEmployeeEmail(String employeeEmail) {
+		this.employeeEmail = employeeEmail;
+	}
+	public ApplicationStatus getStatus() {
+		return status;
+	}
+	public void setStatus(ApplicationStatus status) {
+		this.status = status;
+	}
+	
+	
+	
+	
+	
+
+}
+
+
+package com.example.job_platform.Enum;
+
+public enum ApplicationStatus {
+
+	APPLIED,SHORTLISTED,REJECTED;
+
+	
+}
+
+package com.example.job_platform.DTO;
+
+import com.example.job_platform.Enum.ApplicationStatus;
+
+public class ApplicationDTO {
+	
+	public Long id;
+	public Long jobId;
+	public String employeeEmail;
+	public String recruiterEmail;
+	public ApplicationStatus status;
+	public String resumeURL;
+	
+	
+	
+	public ApplicationDTO(){}
+	public ApplicationDTO(Long id,Long jobId,String employeeEmail,ApplicationStatus status,String recruiterEmail,String resumeURL ){
+		this.id=id;
+		this.jobId=jobId;
+		this.employeeEmail=employeeEmail;
+		this.recruiterEmail=recruiterEmail;
+		this.status=status;
+	}
+	public String getRecruiterEmail() {
+		return recruiterEmail;
+	}
+	public void setRecruiterEmail(String recruiterEmail) {
+		this.recruiterEmail = recruiterEmail;
+	}
+	public String getResumeURL() {
+		return resumeURL;
+	}
+	public void setResumeURL(String resumeURL) {
+		this.resumeURL = resumeURL;
+	}
+	public Long getId() {
+		return id;
+	}
+	public void setId(Long id) {
+		this.id = id;
+	}
+	
+	public ApplicationStatus getStatus() {
+		return status;
+	}
+	public void setStatus(ApplicationStatus status) {
+		this.status = status;
+	}
+	public Long getJobId() {
+		return jobId;
+	}
+	public void setJobId(Long jobId) {
+		this.jobId = jobId;
+	}
+	public String getEmployeeEmail() {
+		return employeeEmail;
+	}
+	public void setEmployeeEmail(String employeeEmail) {
+		this.employeeEmail = employeeEmail;
+	}
+	
+	
+	
+
+}
+
+
+package com.example.job_platform.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.example.job_platform.Entity.Application;
+
+@Repository
+public interface ApplicationRepository extends JpaRepository<Application,Long> {
+	
+	List<Application>findByEmaployeeEmail(String employeeEmail);
+	List<Application>findByRecruiterEmail(String recruiterEmail);
+	List<Application>findByJObId(Long jobId);
+	Optional<Application> findByApplicationId(Long id);
+
+}
+
+
+package com.example.job_platform.DTO;
+
+import com.example.job_platform.Enum.ApplicationStatus;
+
+public class UpdateApplicationStatusDTO {
+
+	public Long applicatiionId;
+	public ApplicationStatus status;
+	
+	
+	public UpdateApplicationStatusDTO() {}
+	public UpdateApplicationStatusDTO(Long applicatiionId,ApplicationStatus status) {
+		this.applicatiionId=applicatiionId;
+		this.status=status;
+	}
+	public Long getApplicatiionId() {
+		return applicatiionId;
+	}
+	public void setApplicatiionId(Long applicatiionId) {
+		this.applicatiionId = applicatiionId;
+	}
+	public ApplicationStatus getStatus() {
+		return status;
+	}
+	public void setStatus(ApplicationStatus status) {
+		this.status = status;
+	}
+	
+	
+	
+}
+package com.example.job_platform.Service;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.example.job_platform.DTO.ApplicationDTO;
+import com.example.job_platform.DTO.UpdateApplicationStatusDTO;
+import com.example.job_platform.Entity.Application;
+import com.example.job_platform.Enum.ApplicationStatus;
+import com.example.job_platform.Repository.ApplicationRepository;
+
+@Service
+
+public class ApplicationService {
+	
+	@Autowired
+	private ApplicationRepository applicationRepository;
+	
+	
+	public ApplicationDTO applyJob(ApplicationDTO dto) {
+		Application app= new Application();
+		app.setId(dto.id);
+		app.setJobId(dto.jobId);
+		app.setEmployeeEmail(dto.employeeEmail);
+		app.setRecruiterEmail(dto.recruiterEmail);
+		app.setStatus(ApplicationStatus.APPLIED);
+		app.setResumeURL(dto.resumeURL);
+	
+		applicationRepository.save(app);
+		
+		return mapToDTO(app);
+		
+	}
+	
+	public List<ApplicationDTO>getByEmployeeEmail(String employeeEmail){
+		return applicationRepository.findByEmaployeeEmail(employeeEmail).stream().map(this::mapToDTO).collect(Collectors.toList());
+	}
+	public List<ApplicationDTO>getByRecruiterEmail(String recruiterEmail){
+		return applicationRepository.findByRecruiterEmail(recruiterEmail).stream().map(this::mapToDTO).collect(Collectors.toList());
+	}
+	
+	public List<ApplicationDTO>getByJobId(Long jobId){
+		return applicationRepository.findByJObId(jobId).stream().map(this::mapToDTO).collect(Collectors.toList());
+	}
+	
+	public ApplicationDTO updateApplicationStatus(UpdateApplicationStatusDTO dto) {
+		
+		Optional<Application>optional= applicationRepository.findByApplicationId(dto.getApplicatiionId());
+		
+		if(!optional.isPresent()) {
+		throw new RuntimeException("Application not found");
+		}
+		
+		Application app= optional.get();
+		
+		try {
+			ApplicationStatus newStatus = ApplicationStatus.valueOf(dto.getStatus().toString());
+		app.setStatus(ApplicationStatus.valueOf(dto.status.toString()));
+		}
+		catch(IllegalArgumentException e) {
+			throw new RuntimeException("Invalid status"+dto.status);
+		}
+		applicationRepository.save(app);
+		
+		return mapToDTO(app);
+	}
+	private ApplicationDTO mapToDTO(Application app) {
+		ApplicationDTO dto= new ApplicationDTO();
+		
+		dto.setId(app.getId());
+		dto.setJobId(app.getJobId());
+		dto.setEmployeeEmail(app.getEmployeeEmail());
+		dto.setRecruiterEmail(app.getRecruiterEmail());
+		dto.setStatus(app.getStatus());
+		dto.setResumeURL(app.getResumeURL());
+		
+		return dto;
+		
+	}
+
+}
+
+
+package com.example.job_platform.Controller;
+
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.job_platform.DTO.ApplicationDTO;
+import com.example.job_platform.DTO.UpdateApplicationStatusDTO;
+import com.example.job_platform.Service.ApplicationService;
+
+
+@RestController
+@RequestMapping("/ap/applications")
+public class ApplicationController {
+	
+	
+	@Autowired
+	private ApplicationService applicationService;
+	
+	
+	@PostMapping("/apply")
+	public ResponseEntity<String>apply(@RequestBody ApplicationDTO dto ){
+		applicationService.applyJob(dto);
+		return ResponseEntity.ok("Application Submmited");
+		
+	}
+	
+	@GetMapping("/job/{emaployeeEmail}")
+	public ResponseEntity<List<ApplicationDTO>>getByEmployeeEmail(@PathVariable String emaployeeEmail){
+		return ResponseEntity.ok(applicationService.getByEmployeeEmail(emaployeeEmail));
+	}
+	@GetMapping("/job/{recuiterEmail}")
+	public ResponseEntity<List<ApplicationDTO>>getByRecuterEmail(@PathVariable String recruiterEmail){
+		return ResponseEntity.ok(applicationService.getByRecruiterEmail(recruiterEmail));
+	}
+	
+	@GetMapping("/job{jobId}")
+	public ResponseEntity<List<ApplicationDTO>>getByJobId(@PathVariable Long jobId){
+		return ResponseEntity.ok(applicationService.getByJobId(jobId));
+	}
+	@PutMapping("/status")
+	public ResponseEntity<String>updateApplicationStatus(@RequestBody UpdateApplicationStatusDTO dto){
+		applicationService.updateApplicationStatus(dto);
+		return ResponseEntity.ok("Status Update ");
+	}
+
+}

@@ -1,0 +1,516 @@
+package com.example.job_platform.Entity;
+
+import java.time.LocalDate;
+
+import javax.persistence.*;
+
+import com.example.job_platform.Enum.PaymentStatus;
+
+@Entity
+@Table(name="paidSubcriptions")
+public class PaidSubscription {
+	
+	@Id
+	@GeneratedValue(strategy=GenerationType.IDENTITY)
+	
+	private Long id;
+	
+	private Long recruiterId;
+	private Long employeeId;
+	
+	private Long planId;
+	private Double amount;
+	private String userEmail;
+	private LocalDate startDate;
+	private LocalDate endDate;
+	private String currency;
+	private PaymentStatus paymentStatus;
+	private String invoiceUrl;
+	
+	
+	public PaidSubscription() {}
+	public PaidSubscription(Long id,Long recruiterId,Long employeeId,Long planId,String userEmail,String currency,LocalDate startDate,LocalDate endDate,Double amount,PaymentStatus paymentStatus,String invoiceUrl) {
+		
+		this.id=id;
+		this.recruiterId=recruiterId;
+		this.employeeId=employeeId;
+		this.planId=planId;
+		this.userEmail=userEmail;
+		this.startDate=startDate;
+		this.endDate=endDate;
+		this.paymentStatus=paymentStatus;
+		this.currency=currency;
+		this.amount=amount;
+		this.invoiceUrl=invoiceUrl;
+	}
+	
+
+	public String getCurrency() {
+		return currency;
+	}
+	public void setCurrency(String currency) {
+		this.currency = currency;
+	}
+	public Double getAmount() {
+		return amount;
+	}
+	public void setAmount(Double amount) {
+		this.amount = amount;
+	}
+	public String getUserEmail() {
+		return userEmail;
+	}
+	public void setUserEmail(String userEmail) {
+		this.userEmail = userEmail;
+	}
+	public PaymentStatus getPaymentStatus() {
+		return paymentStatus;
+	}
+	public void setPaymentStatus(PaymentStatus paymentStatus) {
+		this.paymentStatus = paymentStatus;
+	}
+	public Long getId() {
+		return id;
+	}
+
+	public void setId(Long id) {
+		this.id = id;
+	}
+
+	public Long getRecruiterId() {
+		return recruiterId;
+	}
+
+	public void setRecruiterId(Long recruiterId) {
+		this.recruiterId = recruiterId;
+	}
+
+	public Long getEmployeeId() {
+		return employeeId;
+	}
+
+	public void setEmployeeId(Long employeeId) {
+		this.employeeId = employeeId;
+	}
+
+	public Long getPlanId() {
+		return planId;
+	}
+
+	public void setPlanId(Long planId) {
+		this.planId = planId;
+	}
+
+	public LocalDate getStartDate() {
+		return startDate;
+	}
+
+	public void setStartDate(LocalDate startDate) {
+		this.startDate = startDate;
+	}
+
+	public LocalDate getEndDate() {
+		return endDate;
+	}
+
+	public void setEndDate(LocalDate endDate) {
+		this.endDate = endDate;
+	}
+
+	public String getInvoiceUrl() {
+		return invoiceUrl;
+	}
+
+	public void setInvoiceUrl(String invoiceUrl) {
+		this.invoiceUrl = invoiceUrl;
+	}
+	
+	
+	
+
+}
+
+
+package com.example.job_platform.DTO;
+
+import java.time.LocalDate;
+
+import com.example.job_platform.Enum.PaymentStatus;
+
+public class PaidSubscriptionDTO {
+	
+	public Long id;
+	
+	public Long recruiterId;
+	public Long employeeId;
+	public Long planId;
+	
+	public String userEmail;
+	public LocalDate startDate;
+	public LocalDate endDate;
+	public Double amount;
+	public String currency;
+	public PaymentStatus paymentStatus;
+	public String invoiceUrl;
+	
+	
+	public PaidSubscriptionDTO() {}
+	public PaidSubscriptionDTO(Long id,Long recruiterId,Long employeeId,String currency,Long planId,Double amount,String userEmail,LocalDate startDate,LocalDate endDate,PaymentStatus paymentStatus,String invoiceUrl) {
+		
+		this.id=id;
+		this.recruiterId=recruiterId;
+		this.employeeId=employeeId;
+		this.planId=planId;
+		this.userEmail=userEmail;
+		this.startDate=startDate;
+		this.endDate=endDate;
+		this.amount= amount;
+		this.currency=currency;
+		this.paymentStatus=paymentStatus;
+		this.invoiceUrl=invoiceUrl;
+	}
+	public String getCurrency() {
+		return currency;
+	}
+	public void setCurrency(String currency) {
+		this.currency = currency;
+	}
+	public Double getAmount() {
+		return amount;
+	}
+	public void setAmount(Double amount) {
+		this.amount = amount;
+	}
+	public Long getId() {
+		return id;
+	}
+	public void setId(Long id) {
+		this.id = id;
+	}
+	public Long getRecruiterId() {
+		return recruiterId;
+	}
+	public void setRecruiterId(Long recruiterId) {
+		this.recruiterId = recruiterId;
+	}
+	public Long getEmployeeId() {
+		return employeeId;
+	}
+	public void setEmployeeId(Long employeeId) {
+		this.employeeId = employeeId;
+	}
+	public Long getPlanId() {
+		return planId;
+	}
+	public void setPlanId(Long planId) {
+		this.planId = planId;
+	}
+	public String getUserEmail() {
+		return userEmail;
+	}
+	public void setUserEmail(String userEmail) {
+		this.userEmail = userEmail;
+	}
+	public LocalDate getStartDate() {
+		return startDate;
+	}
+	public void setStartDate(LocalDate startDate) {
+		this.startDate = startDate;
+	}
+	public LocalDate getEndDate() {
+		return endDate;
+	}
+	public void setEndDate(LocalDate endDate) {
+		this.endDate = endDate;
+	}
+	public PaymentStatus getPaymentStatus() {
+		return paymentStatus;
+	}
+	public void setPaymentStatus(PaymentStatus paymentStatus) {
+		this.paymentStatus = paymentStatus;
+	}
+	public String getInvoiceUrl() {
+		return invoiceUrl;
+	}
+	public void setInvoiceUrl(String invoiceUrl) {
+		this.invoiceUrl = invoiceUrl;
+	}
+	
+	
+	
+
+}
+
+
+
+
+package com.example.job_platform.Enum;
+
+public enum PaymentStatus {
+	PENDING,PAID,FAILED
+
+}
+
+
+
+
+package com.example.job_platform.Repository;
+
+
+
+import java.util.List;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.example.job_platform.Entity.PaidSubscription;
+
+@Repository
+public interface PaidSubscriptionRepository extends JpaRepository<PaidSubscription,Long> {
+	
+	List<PaidSubscription>findByRecuiterId(Long recruiterId);
+	List<PaidSubscription>findByEmployeeId(Long employeeId);
+	List<PaidSubscription>finfByUserEmail(String userEmail);
+
+}
+
+
+
+
+
+package com.example.job_platform.Service;
+
+import java.io.ByteArrayInputStream;
+import java.util.List;
+import java.util.stream.Collectors;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.example.job_platform.DTO.PaidSubscriptionDTO;
+import com.example.job_platform.Entity.PaidSubscription;
+import com.example.job_platform.Repository.PaidSubscriptionRepository;
+import com.example.job_platform.Security.InvoiceGenerator;
+
+@Service
+public class PaidSubscriptionService {
+	
+	
+	@Autowired
+	private PaidSubscriptionRepository paidSubscriptionRepository;
+	
+	
+	
+	public PaidSubscriptionDTO createSubscription(PaidSubscriptionDTO dto) {
+		PaidSubscription sub = new PaidSubscription();
+		
+		sub.setId(dto.id);
+		sub.setEmployeeId(dto.employeeId);
+		sub.setRecruiterId(dto.recruiterId);
+		sub.setPlanId(dto.planId);
+		sub.setUserEmail(dto.userEmail);
+		sub.setPaymentStatus(dto.paymentStatus);
+		sub.setStartDate(dto.startDate);
+		sub.setEndDate(dto.endDate);
+		sub.setInvoiceUrl(dto.invoiceUrl);
+		
+		PaidSubscription saved = paidSubscriptionRepository.save(sub);
+		
+		return mapToDTO(saved);
+		
+		
+	}
+	
+	public List<PaidSubscriptionDTO>getSubscriptionByUserEmail(String userEmail){
+		
+		return paidSubscriptionRepository.finfByUserEmail(userEmail).stream().map(this::mapToDTO).collect(Collectors.toList());
+	}
+	
+	public List<PaidSubscriptionDTO>getSubscriptionByEmailoyeeId(Long employeeId){
+		return paidSubscriptionRepository.findByEmployeeId(employeeId).stream().map(this::mapToDTO).collect(Collectors.toList());
+	}
+	
+	public List<PaidSubscriptionDTO>getSubscriptionByRecruiterId(Long recruiterId){
+		return paidSubscriptionRepository.findByRecuiterId(recruiterId).stream().map(this::mapToDTO).collect(Collectors.toList());
+		
+	}
+	public List<PaidSubscriptionDTO>getAll(){
+		return paidSubscriptionRepository.findAll().stream().map(this::mapToDTO).collect(Collectors.toList());
+	}
+	
+	
+	public ByteArrayInputStream generateInvoic(Long id) {
+		
+		PaidSubscription subscription = paidSubscriptionRepository.findById(id).orElseThrow(()-> new RuntimeException("Subscription not found"));
+		return InvoiceGenerator.generateInvaoice(subscription);
+	}
+	private PaidSubscriptionDTO mapToDTO(PaidSubscription sub ){
+		PaidSubscriptionDTO dto = new PaidSubscriptionDTO();
+	       dto.setId(sub.getId());
+	       dto.setEmployeeId(sub.getEmployeeId());
+	       dto.setRecruiterId(sub.getRecruiterId());
+	       dto.setPlanId(sub.getPlanId());
+	       dto.setUserEmail(sub.getUserEmail());
+	       dto.setPaymentStatus(sub.getPaymentStatus());
+	       dto.setInvoiceUrl(sub.getInvoiceUrl());
+	       dto.setStartDate(sub.getStartDate());
+	       dto.setEndDate(sub.getEndDate());
+		
+		return dto;
+	}	
+
+}
+
+
+
+
+
+package com.example.job_platform.Security;
+
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
+import java.time.format.DateTimeFormatter;
+
+import com.example.job_platform.Entity.PaidSubscription;
+import com.itextpdf.text.Document;
+import com.itextpdf.text.Element;
+import com.itextpdf.text.Font;
+import com.itextpdf.text.FontFactory;
+import com.itextpdf.text.Paragraph;
+import com.itextpdf.text.pdf.PdfPTable;
+import com.itextpdf.text.pdf.PdfWriter;
+
+public class InvoiceGenerator {
+	
+	public static ByteArrayInputStream generateInvaoice(PaidSubscription sub) {
+		
+		Document doc = new Document();
+		
+		ByteArrayOutputStream out = new ByteArrayOutputStream();
+		try {
+			
+			PdfWriter.getInstance(doc, out);
+			doc.open();
+			
+			Font titeFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD,16);
+			Paragraph title= new Paragraph("Subscription Invoice",titeFont);
+			title.setAlignment(Element.ALIGN_CENTER);
+			doc.add(title);
+			doc.add(new Paragraph(" "));
+			
+			
+			
+		     PdfPTable table = new PdfPTable(2);
+		     
+		     table.setWidthPercentage(80);
+		     table.setSpacingBefore(20);
+		     
+		     table.addCell("Subscription ID");
+		     table.addCell(sub.getId().toString());
+		     
+		     table.addCell("Recruiter Id");
+		     table.addCell(sub.getRecruiterId().toString());
+		     
+		     table.addCell("Employee ID");
+		     table.addCell(sub.getEmployeeId().toString());
+		     
+		     table.addCell("Plan ID");
+		     table.addCell(sub.getPlanId().toString());
+		     
+		     table.addCell("Amount");
+		     table.addCell(sub.getAmount().toString());
+		     
+		     table.addCell("currency");
+		     table.addCell(sub.getCurrency().toString());
+		     
+		     table.addCell("Payment Status");
+		     table.addCell(sub.getPaymentStatus().toString());
+		     
+		     table.addCell("Start Date");
+		     table.addCell(sub.getStartDate().format(DateTimeFormatter.ISO_DATE));
+		    
+		     table.addCell("End Date");
+		     table.addCell(sub.getEndDate().format(DateTimeFormatter.ISO_DATE));
+		     
+		     doc.add(table);
+		     doc.close();
+			
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		
+		return new ByteArrayInputStream(out.toByteArray());
+	}
+
+}
+
+
+
+
+
+
+
+
+package com.example.job_platform.Controller;
+
+import java.io.ByteArrayInputStream;
+import java.util.List;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.core.io.InputStreamResource;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.example.job_platform.DTO.PaidSubscriptionDTO;
+import com.example.job_platform.Service.PaidSubscriptionService;
+
+
+@RestController
+@RequestMapping("/api/subscriptions")
+public class PaidSubscriptionController {
+
+	
+	@Autowired
+	private PaidSubscriptionService paidSubscriptionService;
+	
+	
+	@PostMapping
+	public ResponseEntity<PaidSubscriptionDTO> subscription(@RequestBody PaidSubscriptionDTO dto ){
+		return ResponseEntity.ok(paidSubscriptionService.createSubscription(dto));
+	}
+	
+	@GetMapping("/user/{userEmail}")
+	public ResponseEntity<List<PaidSubscriptionDTO>>getSubscriptionByUserEmail(@PathVariable String userEmail){
+		return ResponseEntity.ok(paidSubscriptionService.getSubscriptionByUserEmail(userEmail));
+	}
+	@GetMapping("user/{employeeId}")
+	public ResponseEntity<List<PaidSubscriptionDTO>>getSubscriptionByEmailoyeeId(@PathVariable Long employeeId){
+		return ResponseEntity.ok(paidSubscriptionService.getSubscriptionByEmailoyeeId(employeeId));
+	}
+	
+	@GetMapping("/user/{recruiterId}")
+	public ResponseEntity<List<PaidSubscriptionDTO>>getSubscriptionByRecruiterId(@PathVariable Long recruiterId){
+		return ResponseEntity.ok(paidSubscriptionService.getSubscriptionByRecruiterId(recruiterId));
+	}
+	
+	@PostMapping
+	public ResponseEntity<List<PaidSubscriptionDTO>>getAll(@RequestBody PaidSubscriptionDTO dto){
+		return ResponseEntity.ok(paidSubscriptionService.getAll());
+	}
+	
+	@GetMapping("/invoice/{id}")
+	public ResponseEntity<InputStreamResource>downLoadInvoice(@PathVariable Long id){
+		
+		ByteArrayInputStream invoice = paidSubscriptionService.generateInvoic(id);
+		HttpHeaders headers = new HttpHeaders();
+		headers.add("Content-Disposition", "Inline; fileName=invoice.pdf");
+		return ResponseEntity.ok().headers(headers).contentType(MediaType.APPLICATION_PDF).body(new InputStreamResource(invoice) );
+	}
+}
